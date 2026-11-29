@@ -27,5 +27,7 @@ class DatabaseSeeder extends Seeder
 
         $user->preference()->firstOrCreate();
         $user->stat()->firstOrCreate();
+
+        $this->call(RecurringScheduleSeeder::class);
     }
 }

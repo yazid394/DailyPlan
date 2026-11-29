@@ -4,8 +4,11 @@ namespace App\Providers;
 
 use App\Models\Task;
 use Carbon\Carbon;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\View\View as ViewContract;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -24,6 +27,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        RateLimiter::for('auth', function (Request $request): Limit {
+            return Limit::perMinute(5)->by($request->ip() ?? 'unknown');
+        });
+
         // Navbar dipakai di hampir semua halaman, jadi pengingatnya disiapkan di sini.
         View::composer('components.navbar', function (ViewContract $view): void {
             $user = Auth::user();

@@ -20,8 +20,21 @@ class AuthenticationTest extends TestCase
             ->assertOk()
             ->assertSee('href="'.url('/').'"', false)
             ->assertSee('Plus Jakarta Sans')
+            ->assertSee('<span style="color: #233D7B;">Daily</span><span style="color: #EAA549;">Plan</span>', false)
+            ->assertSee('class="auth-header"', false)
+            ->assertSee('padding: 28px 48px 0 48px', false)
             ->assertSee('Maskot DailyPlan')
-            ->assertDontSee('images/icon/DailyPlan.png');
+            ->assertSee('gap: 72px', false)
+            ->assertSee('max-width: 1280px', false)
+            ->assertSee('flex: 0 0 440px', false)
+            ->assertSee('max-width: none !important', false)
+            ->assertSee('width: var(--auth-mascot-width, 720px) !important', false)
+            ->assertSee('--auth-mascot-width: 300px', false)
+            ->assertSee('--auth-mascot-min-width: 260px', false)
+            ->assertSee('transform: scale(1.22)', false)
+            ->assertDontSee('images/icon/DailyPlan.png')
+            ->assertDontSee('max-height: 75vh')
+            ->assertDontSee('overflow: hidden');
     }
 
     public function test_register_page_can_be_rendered(): void
@@ -30,8 +43,21 @@ class AuthenticationTest extends TestCase
             ->assertOk()
             ->assertSee('href="'.url('/').'"', false)
             ->assertSee('Plus Jakarta Sans')
+            ->assertSee('<span style="color: #233D7B;">Daily</span><span style="color: #EAA549;">Plan</span>', false)
+            ->assertSee('class="auth-header"', false)
+            ->assertSee('padding: 28px 48px 0 48px', false)
             ->assertSee('Maskot DailyPlan')
-            ->assertDontSee('images/icon/DailyPlan.png');
+            ->assertSee('gap: 72px', false)
+            ->assertSee('max-width: 1280px', false)
+            ->assertSee('flex: 0 0 440px', false)
+            ->assertSee('max-width: none !important', false)
+            ->assertSee('width: var(--auth-mascot-width, 720px) !important', false)
+            ->assertSee('--auth-mascot-width: 300px', false)
+            ->assertSee('--auth-mascot-min-width: 260px', false)
+            ->assertSee('transform: scale(1.22)', false)
+            ->assertDontSee('images/icon/DailyPlan.png')
+            ->assertDontSee('max-height: 75vh')
+            ->assertDontSee('overflow: hidden');
     }
 
     public function test_new_user_can_register_and_is_persisted_to_the_database(): void
@@ -189,7 +215,20 @@ class AuthenticationTest extends TestCase
     {
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('images/icon/DailyPlan-polos.png');
+            ->assertSee('<span style="color: #233D7B;">Daily</span><span style="color: #EAA549;">Plan</span>', false)
+            ->assertSee('id="floating-navbar"', false)
+            ->assertSee('id="nav-pill-indicator"', false)
+            ->assertSee('id="mobile-nav-panel"', false)
+            ->assertSee('class="dp-hero"', false)
+            ->assertSee('data-focus-number', false)
+            ->assertSee('Rangkum Bab 4 Basis Data')
+            ->assertSee('Latihan Soal Algoritma')
+            ->assertSee('Review Jadwal Mingguan')
+            ->assertSee('data-stat-target="12000"', false)
+            ->assertSee('scroll-behavior: smooth', false)
+            ->assertSee('backdrop-filter: blur(16px)', false)
+            ->assertSee('IntersectionObserver', false)
+            ->assertDontSee('images/icon/DailyPlan-polos.png');
     }
 
     public function test_seeded_user_can_log_in(): void

@@ -171,24 +171,37 @@
 
         <!-- Jadwal Rutin Hari Ini -->
         <div style="display: flex; flex-direction: column; gap: 16px;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <h2 style="color: #233D7B; font-size: 22px; font-weight: 800; margin: 0;">Jadwal Rutin Mingguan</h2>
-                <span style="color: #78829B; font-size: 13px; font-weight: 700;">{{ $todayRecurrings->count() }} jadwal</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <h2 style="color: #233D7B; font-size: 22px; font-weight: 800; margin: 0;">Jadwal Rutin Hari Ini</h2>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span style="color: #78829B; font-size: 13px; font-weight: 700;">{{ $todayRecurrings->count() }} jadwal</span>
+                    <a href="{{ route('calender.index') }}"
+                        style="padding: 8px 14px; background: #233D7B; color: #FDF8E2; border-radius: 9px; font-size: 12px; font-weight: 800; text-decoration: none;">
+                        Kelola di Kalender
+                    </a>
+                </div>
             </div>
 
             @forelse ($todayRecurrings as $recurring)
                 @php
                     $jamMulai = $recurring->start_time ? substr((string) $recurring->start_time, 0, 5) : 'Rutin';
+                    $jamSelesai = $recurring->end_time ? substr((string) $recurring->end_time, 0, 5) : 'Selesai';
                 @endphp
-                <div class="dp-surface" style="padding: 16px 24px; display: flex; align-items: center; gap: 14px;">
+                <div class="dp-surface" style="padding: 16px 24px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
                     <span style="width: 10px; height: 10px; background: {{ $recurring->category->color_code ?? '#5489D6' }}; border-radius: 50%; flex-shrink: 0;"></span>
-                    <div class="dp-item-title" style="flex: 1; color: #233D7B; font-size: 15px; font-weight: 700;">{{ $recurring->title }}</div>
-                    <div class="dp-num" style="color: #78829B; font-size: 13px; font-weight: 700;">{{ $jamMulai }}</div>
+                    <div class="dp-item-title" style="flex: 1; min-width: 160px; color: #233D7B; font-size: 15px; font-weight: 700;">{{ $recurring->title }}</div>
+                    <div class="dp-num" style="color: #78829B; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;">
+                        {{ $jamMulai }}–{{ $jamSelesai }}
+                    </div>
                     <span style="background: #DDF3E6; color: #1D6B45; font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 6px;">Rutin</span>
                 </div>
             @empty
-                <div class="dp-surface" style="padding: 24px; text-align: center; color: #78829B; font-size: 14px;">
-                    Tidak ada jadwal rutin untuk hari ini.
+                <div class="dp-surface" style="padding: 24px; text-align: center; color: #78829B; font-size: 14px; display: flex; flex-direction: column; align-items: center; gap: 12px;">
+                    <span>Belum ada jadwal rutin untuk hari ini.</span>
+                    <a href="{{ route('calender.index') }}"
+                        style="padding: 9px 16px; background: #EAA549; color: #233D7B; border-radius: 9px; font-size: 12px; font-weight: 800; text-decoration: none;">
+                        Tambah jadwal rutin di Kalender
+                    </a>
                 </div>
             @endforelse
         </div>

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -88,5 +89,64 @@ class DashboardTest extends TestCase
             ->assertSee('Edit Tugas')
             ->assertSee('Lihat Detail / Pantau Tugas')
             ->assertSee('Yakin ingin menghapus tugas ini?', false);
+    }
+
+    public function test_dashboard_uses_iso_day_of_week_including_sunday(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 11, 29, 12, 0, 0)); // Minggu = ISO 7.
+
+        $user = User::factory()->create();
+
+        $user->recurringSchedules()->create([
+            'title' => 'Ibadah Minggu',
+            'day_of_week' => 7,
+            'start_time' => '07:00',
+            'end_time' => '08:00',
+        ]);
+
+        $user->recurringSchedules()->create([
+            'title' => 'Jadwal Senin',
+            'day_of_week' => 1,
+            'start_time' => '09:00',
+            'end_time' => '10:00',
+        ]);
+
+        // Nilai 0 (dayOfWeek non-ISO) tidak boleh dibaca sebagai Minggu.
+        $user->recurringSchedules()->create([
+            'title' => 'Jadwal Nol',
+            'day_of_week' => 0,
+            'start_time' => '11:00',
+            'end_time' => '12:00',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Jadwal Rutin Hari Ini')
+            ->assertSee('Ibadah Minggu')
+            ->assertSee('07:00')
+            ->assertSee('08:00')
+            ->assertSee(route('calender.index'), false)
+            ->assertDontSee('Jadwal Senin')
+            ->assertDontSee('Jadwal Nol');
+    }
+
+    public function test_dashboard_shows_friendly_empty_state_with_calendar_link(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Belum ada jadwal rutin untuk hari ini.')
+            ->assertSee('Tambah jadwal rutin di Kalender')
+            ->assertSee(route('calender.index'), false);
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+
+        parent::tearDown();
     }
 }

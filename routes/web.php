@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CalendarController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProgressController;
+use App\Http\Controllers\RecurringScheduleController;
 use App\Http\Controllers\TaskController;
-use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Landing page
@@ -11,17 +14,20 @@ Route::get('/', function () {
     return view('home');
 })->name('home');
 
-Route::middleware('guest')->group(function () {
-    Route::get('/register', [UserController::class, 'showRegister'])->name('register');
-    Route::post('/register', [UserController::class, 'register'])->name('register.store');
+Route::middleware('isGuest')->group(function () {
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 
-    Route::get('/login', [UserController::class, 'showLogin'])->name('login');
-    Route::post('/login', [UserController::class, 'login'])->name('login.store');
+    // Brute force & credential stuffing dicegah dengan limiter bersama.
+    Route::middleware('throttle:auth')->group(function () {
+        Route::post('/register', [AuthController::class, 'register'])->name('register.store');
+        Route::post('/login', [AuthController::class, 'login'])->name('login.store');
+    });
 });
 
-Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', [UserController::class, 'dashboard'])->name('dashboard');
-    Route::post('/logout', [UserController::class, 'logout'])->name('logout');
+Route::middleware('isLoggedIn')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     // Profil & preferensi tidur
     Route::get('/profil', [ProfileController::class, 'index'])->name('profile.index');
@@ -33,6 +39,10 @@ Route::middleware('auth')->group(function () {
 
     // API internal untuk ambil data saat bulan digeser
     Route::get('/kalender/data', [CalendarController::class, 'fetchMonthData'])->name('calender.data');
+
+    // Jadwal rutin mingguan (muncul otomatis di Beranda & Kalender)
+    Route::post('/jadwal-rutin', [RecurringScheduleController::class, 'store'])->name('recurring-schedules.store');
+    Route::delete('/jadwal-rutin/{recurringSchedule}', [RecurringScheduleController::class, 'destroy'])->name('recurring-schedules.destroy');
 
     // Tugas
     Route::get('/tugas', [TaskController::class, 'index'])->name('task.index');
@@ -47,6 +57,6 @@ Route::middleware('auth')->group(function () {
     Route::patch('/subtugas/{subtask}/toggle', [TaskController::class, 'toggleSubtask'])->name('subtask.toggle');
 
     // Kemajuan
-    Route::get('/kemajuan', [UserController::class, 'progress'])->name('progress.index');
-    Route::get('/kemajuan/export-pdf', [UserController::class, 'exportProgressPdf'])->name('progress.pdf');
+    Route::get('/kemajuan', [ProgressController::class, 'index'])->name('progress.index');
+    Route::get('/kemajuan/export-pdf', [ProgressController::class, 'exportProgressPdf'])->name('progress.pdf');
 });

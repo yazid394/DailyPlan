@@ -73,4 +73,25 @@ class CalendarTest extends TestCase
             ->assertOk()
             ->assertSee('Tugas Dari Form');
     }
+
+    public function test_calendar_escapes_database_values_before_inserting_into_inner_html(): void
+    {
+        $user = User::factory()->create();
+
+        $user->tasks()->create([
+            'title' => '<script>alert("xss")</script>',
+            'date' => now()->toDateString(),
+            'priority' => 'LOW',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('calender.index'))
+            ->assertOk()
+            ->assertSee('function escapeHtmlKalender', false)
+            ->assertSee('escapeHtmlKalender(item.judul)', false)
+            ->assertSee('escapeHtmlKalender(item.kategori)', false)
+            ->assertSee('escapeHtmlKalender(item.waktu)', false)
+            ->assertDontSee('${item.judul}', false)
+            ->assertDontSee('<script>alert("xss")</script>', false);
+    }
 }

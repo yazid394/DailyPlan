@@ -1,9 +1,13 @@
 <?php
 
+use App\Http\Middleware\IsGuest;
+use App\Http\Middleware\IsLoggedIn;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -12,7 +16,25 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias([
+            'isLoggedIn' => IsLoggedIn::class,
+            'isGuest' => IsGuest::class,
+        ]);
+
+        $middleware->web(append: [
+            SecurityHeaders::class,
+        ]);
+
+        // Pastikan redirect auth/guest terjadi sebelum route model binding.
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: IsLoggedIn::class,
+        );
+
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: IsGuest::class,
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -8,6 +8,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>DailyPlan</title>
     @include('components.typography')
+    {{-- Wordmark DailyPlan memakai Plus Jakarta Sans 700/800 --}}
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
     {{-- CDN Chart.js --}}
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     {{-- CDN Tailwind--}}
@@ -27,6 +29,12 @@
     <style>
         html, body {
             overflow-x: hidden;
+        }
+
+        /* Ruang untuk Floating Pill App Navbar yang fixed di atas konten. */
+        main.dp-page,
+        .dp-page {
+            padding-top: 104px !important;
         }
     </style>
     @stack('styles')

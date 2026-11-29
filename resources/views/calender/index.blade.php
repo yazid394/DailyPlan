@@ -2,6 +2,19 @@
 
 @section('content')
     <x-navbar />
+
+    @php
+        $namaHariRutin = [
+            1 => 'Senin',
+            2 => 'Selasa',
+            3 => 'Rabu',
+            4 => 'Kamis',
+            5 => 'Jumat',
+            6 => 'Sabtu',
+            7 => 'Minggu',
+        ];
+    @endphp
+
     <div class="dp-page"
         style="min-height: calc(100vh - 80px); width: 100%; background: #FDF8E2; padding: 36px 5%; box-sizing: border-box; font-family: 'Nunito Sans', sans-serif; display: flex; flex-direction: column; gap: 24px;">
 
@@ -101,6 +114,139 @@
             </div>
 
         </div>
+
+        <!-- PANEL JADWAL RUTIN MINGGUAN -->
+        <div class="dp-surface" style="padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <h2 style="color: #233D7B; font-size: 20px; font-weight: 800; margin: 0;">Jadwal Rutin Mingguan</h2>
+                    <p style="color: #78829B; font-size: 13px; margin: 0;">
+                        Kegiatan berulang ini otomatis muncul di Beranda dan Kalender setiap minggu.
+                    </p>
+                </div>
+                <button type="button" onclick="bukaModalJadwalRutin()"
+                    style="padding: 10px 16px; background: #233D7B; color: #FDF8E2; border: none; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer;">
+                    + Tambah Jadwal Rutin
+                </button>
+            </div>
+
+            @if ($errors->any())
+                <div role="alert"
+                    style="background: #FCE1E1; border: 1px solid #EAA549; color: #233D7B; padding: 12px 16px; border-radius: 12px; font-size: 13px;">
+                    <ul style="margin: 0; padding-left: 18px;">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <div class="dp-rutin-grid"
+                style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px;">
+                @forelse ($recurringSchedules as $jadwal)
+                    @php
+                        $namaHari = $namaHariRutin[(int) $jadwal->day_of_week] ?? 'Hari '.$jadwal->day_of_week;
+                        $warnaKategori = $jadwal->category?->color_code ?? '#EAA549';
+                        $jamMulai = substr((string) $jadwal->start_time, 0, 5);
+                        $jamSelesai = substr((string) $jadwal->end_time, 0, 5);
+                    @endphp
+                    <div
+                        style="background: #FDF8E2; border: 1px solid rgba(35, 61, 123, 0.10); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+                            <span style="color: #233D7B; font-size: 14px; font-weight: 800; line-height: 1.3;">{{ $jadwal->title }}</span>
+                            <form method="POST" action="{{ route('recurring-schedules.destroy', $jadwal) }}"
+                                onsubmit="return confirm('Hapus jadwal rutin ini?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" aria-label="Hapus {{ $jadwal->title }}"
+                                    style="width: 26px; height: 26px; background: #FCE1E1; border: none; border-radius: 8px; color: #B42318; font-size: 13px; font-weight: 800; cursor: pointer;">
+                                    ×
+                                </button>
+                            </form>
+                        </div>
+                        <div style="color: #233D7B; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;">
+                            {{ $namaHari }} • {{ $jamMulai }}–{{ $jamSelesai }}
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 6px; color: #78829B; font-size: 12px;">
+                            <span style="width: 8px; height: 8px; background: {{ $warnaKategori }}; border-radius: 50%; flex-shrink: 0;"></span>
+                            {{ $jadwal->category?->name ?? 'Tanpa Kategori' }}
+                        </div>
+                    </div>
+                @empty
+                    <div
+                        style="grid-column: 1 / -1; text-align: center; padding: 28px 16px; background: #FDF8E2; border-radius: 14px; color: #78829B; font-size: 14px;">
+                        Belum ada jadwal rutin. Klik “+ Tambah Jadwal Rutin” untuk membuatnya.
+                    </div>
+                @endforelse
+            </div>
+        </div>
+
+        <!-- MODAL TAMBAH JADWAL RUTIN -->
+        <div id="modal-jadwal-rutin" role="dialog" aria-modal="true" aria-labelledby="judul-modal-jadwal-rutin"
+            style="position: fixed; inset: 0; z-index: 80; background: rgba(35, 61, 123, 0.45); display: none; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box;">
+            <div
+                style="width: 100%; max-width: 460px; background: #FDF8E2; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 20px 50px rgba(35, 61, 123, 0.25);">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                    <h3 id="judul-modal-jadwal-rutin" style="color: #233D7B; font-size: 20px; font-weight: 800; margin: 0;">
+                        Tambah Jadwal Rutin
+                    </h3>
+                    <button type="button" onclick="tutupModalJadwalRutin()" aria-label="Tutup modal"
+                        style="width: 30px; height: 30px; background: #FBE2A8; border: none; border-radius: 9px; color: #233D7B; font-size: 15px; font-weight: 800; cursor: pointer;">
+                        ×
+                    </button>
+                </div>
+
+                <form method="POST" action="{{ route('recurring-schedules.store') }}"
+                    style="display: flex; flex-direction: column; gap: 14px;">
+                    @csrf
+                    <label
+                        style="display: flex; flex-direction: column; gap: 6px; color: #233D7B; font-size: 13px; font-weight: 800;">
+                        Nama Jadwal Rutin
+                        <input type="text" name="title" value="{{ old('title') }}" maxlength="255" required
+                            placeholder="Contoh: Belajar Pemrograman Web"
+                            style="padding: 10px 12px; background: #FFFFFF; border: 1px solid rgba(35, 61, 123, 0.15); border-radius: 10px; color: #233D7B; font-size: 14px; font-family: inherit;">
+                    </label>
+
+                    <label
+                        style="display: flex; flex-direction: column; gap: 6px; color: #233D7B; font-size: 13px; font-weight: 800;">
+                        Hari
+                        <select name="day_of_week" required
+                            style="padding: 10px 12px; background: #FFFFFF; border: 1px solid rgba(35, 61, 123, 0.15); border-radius: 10px; color: #233D7B; font-size: 14px; font-family: inherit;">
+                            @foreach ($namaHariRutin as $nilai => $label)
+                                <option value="{{ $nilai }}" @selected(old('day_of_week') == $nilai)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <label
+                            style="display: flex; flex-direction: column; gap: 6px; color: #233D7B; font-size: 13px; font-weight: 800;">
+                            Jam Mulai
+                            <input type="time" name="start_time" value="{{ old('start_time') }}" required
+                                style="padding: 10px 12px; background: #FFFFFF; border: 1px solid rgba(35, 61, 123, 0.15); border-radius: 10px; color: #233D7B; font-size: 14px; font-family: inherit;">
+                        </label>
+                        <label
+                            style="display: flex; flex-direction: column; gap: 6px; color: #233D7B; font-size: 13px; font-weight: 800;">
+                            Jam Selesai
+                            <input type="time" name="end_time" value="{{ old('end_time') }}" required
+                                style="padding: 10px 12px; background: #FFFFFF; border: 1px solid rgba(35, 61, 123, 0.15); border-radius: 10px; color: #233D7B; font-size: 14px; font-family: inherit;">
+                        </label>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px;">
+                        <button type="button" onclick="tutupModalJadwalRutin()"
+                            style="padding: 9px 14px; background: #FDF8E2; border: 1px solid rgba(35, 61, 123, 0.15); border-radius: 9px; color: #233D7B; font-size: 12px; font-weight: 800; cursor: pointer;">
+                            Batal
+                        </button>
+                        <button type="submit"
+                            style="padding: 9px 16px; background: #EAA549; border: none; border-radius: 9px; color: #233D7B; font-size: 12px; font-weight: 800; cursor: pointer;">
+                            Simpan Jadwal
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
     </div>
 
     <style>
@@ -128,6 +274,19 @@
         // Data awal dari Laravel Controller (Format kunci: "YYYY-MM-DD")
         let eventsData = @json($initialEvents ?? []);
         let dotsData = @json($initialDots ?? []);
+
+        // Judul/kategori berasal dari database, jadi escape dulu sebelum masuk innerHTML.
+        function escapeHtmlKalender(teks) {
+            return String(teks ?? '').replace(/[&<>"']/g, function (karakter) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;',
+                }[karakter];
+            });
+        }
 
         // [UBAHAN 1] Cek apakah habis redirect dari form Tambah Tugas bawa parameter ?date=...
         const urlParams = new URLSearchParams(window.location.search);
@@ -285,11 +444,11 @@
                 row.style.cssText = 'display: flex; align-items: flex-start; gap: 14px;';
                 row.innerHTML = `
                 <div style="width: 56px; color: #233D7B; font-size: 13px; font-weight: 800; padding-top: 4px; flex-shrink: 0; font-variant-numeric: tabular-nums;">
-                    ${item.waktu}
+                    ${escapeHtmlKalender(item.waktu)}
                 </div>
                 <div style="flex: 1; padding: 14px; background: ${item.bg}; border-radius: 12px; display: flex; flex-direction: column; gap: 5px;">
-                    <div class="dp-item-title" style="color: #233D7B; font-size: 14px; font-weight: 800; ${coret}">${item.judul}</div>
-                    <div class="dp-meta" style="color: #78829B; font-size: 13px; font-weight: 500;">${item.kategori}</div>
+                    <div class="dp-item-title" style="color: #233D7B; font-size: 14px; font-weight: 800; ${coret}">${escapeHtmlKalender(item.judul)}</div>
+                    <div class="dp-meta" style="color: #78829B; font-size: 13px; font-weight: 500;">${escapeHtmlKalender(item.kategori)}</div>
                 </div>
             `;
                 containerEl.appendChild(row);
@@ -337,5 +496,24 @@
             renderKalender();
             renderAgendaHarian();
         }
+
+        // Modal form jadwal rutin mingguan.
+        function bukaModalJadwalRutin() {
+            document.getElementById('modal-jadwal-rutin').style.display = 'flex';
+        }
+
+        function tutupModalJadwalRutin() {
+            document.getElementById('modal-jadwal-rutin').style.display = 'none';
+        }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                tutupModalJadwalRutin();
+            }
+        });
+
+        @if ($errors->any())
+            bukaModalJadwalRutin();
+        @endif
     </script>
 @endsection

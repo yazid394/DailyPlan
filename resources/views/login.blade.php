@@ -5,18 +5,43 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
 
 <style>
+    html,
+    body {
+        margin: 0;
+    }
+
     .auth-shell {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 72px;
+        min-height: calc(100vh - 90px);
+        width: 100%;
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 24px 48px;
+        box-sizing: border-box;
     }
 
     .auth-art {
-        min-height: 520px;
-        gap: 24px;
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: visible !important;
+    }
+
+    .auth-form-column {
+        flex: 0 0 440px;
+        max-width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 
     .auth-brand {
-        font-family: 'Plus Jakarta Sans', 'Nunito Sans', sans-serif;
+        font-family: 'Plus Jakarta Sans', sans-serif;
         font-size: 32px;
         font-weight: 800;
         letter-spacing: -0.03em;
@@ -39,26 +64,34 @@
         border-radius: 6px;
     }
 
-    @media (max-width: 900px) {
+    /* Inline !important pada <img> tidak bisa ditimpa CSS biasa, jadi ukuran
+       desktop/mobile dikendalikan lewat custom property pada .auth-shell. */
+    @media (max-width: 960px) {
         .auth-shell {
-            grid-template-columns: 1fr !important;
+            --auth-mascot-width: 300px;
+            --auth-mascot-min-width: 260px;
+            flex-direction: column;
+            gap: 32px;
+            padding: 24px 20px;
         }
 
         .auth-art {
-            min-height: auto;
-            padding: 88px 24px 32px !important;
+            padding: 72px 0 0 !important;
         }
 
-        .auth-art > div {
-            max-width: 300px !important;
+        .auth-form-column {
+            flex: 1 1 auto;
+            width: 100%;
+        }
+
+        .auth-mascot-img {
+            width: 300px !important;
+            min-width: 260px !important;
+            transform: none !important;
         }
     }
 
     @media (max-width: 480px) {
-        .auth-art > div {
-            max-width: 260px !important;
-        }
-
         .auth-brand {
             top: 20px !important;
             left: 24px !important;
@@ -67,25 +100,31 @@
     }
 </style>
 
-<div class="auth-shell dp-auth"
-    style="min-height: 100vh; width: 100%; background: #FBF4CF; position: relative; font-family: 'Nunito Sans', sans-serif; overflow: hidden;">
-
+<header class="auth-header"
+    style="width: 100%; max-width: none; padding: 28px 48px 0 48px; box-sizing: border-box; text-align: left; background: #FDF8E2;">
     <a href="{{ url('/') }}" class="auth-brand" aria-label="Kembali ke halaman utama DailyPlan"
-        style="position: absolute; top: 28px; left: 40px; z-index: 10;">
-        Daily<span style="color: #EAA549;">Plan</span>
+        style="z-index: 10;">
+        <span style="color: #233D7B;">Daily</span><span style="color: #EAA549;">Plan</span>
     </a>
+</header>
+
+<div class="auth-shell dp-auth"
+    style="background: #FDF8E2; position: relative; font-family: 'Nunito Sans', sans-serif;">
 
     <!-- Kolom kiri: maskot DailyPlan -->
     <div class="auth-art"
-        style="display: flex; justify-content: center; align-items: center; padding: 48px 40px; box-sizing: border-box;">
-        <div style="width: 100%; max-width: 320px; margin: 0 auto; display: flex; justify-content: center; align-items: center;">
-            <img src="{{ asset('images/maskot/Maskot-DailyPlan.png') }}" alt="Maskot DailyPlan"
-                style="display: block; width: 100%; max-width: 320px; height: auto; object-fit: contain; filter: drop-shadow(0 16px 24px rgba(22, 56, 108, 0.16));" />
+        style="flex: 1; display: flex; align-items: center; justify-content: center; overflow: visible !important; box-sizing: border-box;">
+        <div class="auth-mascot-frame"
+            style="width: 100% !important; max-width: none !important; height: auto; margin: 0 auto; display: flex; align-items: center; justify-content: center; overflow: visible !important;">
+            <img class="auth-mascot-img" src="{{ asset('images/maskot/Maskot-DailyPlan.png') }}"
+                alt="Maskot DailyPlan"
+                style="width: var(--auth-mascot-width, 720px) !important; max-width: none !important; min-width: var(--auth-mascot-min-width, 640px) !important; height: auto !important; max-height: none !important; object-fit: contain !important; display: block !important; margin: 0 auto !important; transform: scale(1.22); transform-origin: center center; filter: drop-shadow(0 16px 24px rgba(22, 56, 108, 0.16));" />
         </div>
     </div>
 
     <!-- Kolom kanan: form masuk -->
-    <div style="display: flex; justify-content: center; align-items: center; padding: 40px;">
+    <div class="auth-form-column"
+        style="flex: 0 0 440px; max-width: 100%; display: flex; align-items: center; justify-content: center;">
         <div
             style="width: 100%; max-width: 440px; background: #ffffff; padding: 44px 40px; text-align: center; box-sizing: border-box;">
             <h1 style="color: #16386C; font-size: 32px; font-weight: 800; margin-bottom: 12px; letter-spacing: -0.5px;">
@@ -96,6 +135,13 @@
             <form action="{{ route('login.store') }}" method="POST"
                 style="display: flex; flex-direction: column; gap: 18px;">
                 @csrf
+
+                @if (session('error'))
+                    <div role="alert"
+                        style="background: #FEF2F2; border: 1px solid #F87171; color: #991B1B; padding: 12px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; text-align: left;">
+                        {{ session('error') }}
+                    </div>
+                @endif
 
                 @if ($errors->any())
                     <div
@@ -140,7 +186,7 @@
                     <label
                         style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #4A5568; font-weight: 600; cursor: pointer;">
                         <input type="checkbox" name="remember" value="1" @checked(old('remember'))
-                            style="width: 18px; height: 18px; accent-color: #E5B448; cursor: pointer;" />
+                            style="width: 18px; height: 18px; accent-color: #EAA549; cursor: pointer;" />
                         Ingat saya
                     </label>
                     <a href="#"

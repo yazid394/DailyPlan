@@ -198,13 +198,6 @@
         font-weight: 800 !important;
     }
 
-    .dp-nav-brand {
-        font-size: 20px !important;
-        font-weight: 900 !important;
-        letter-spacing: -0.02em !important;
-        line-height: 1.3 !important;
-    }
-
     .dp-nav-title {
         font-size: 15px !important;
         font-weight: 800 !important;

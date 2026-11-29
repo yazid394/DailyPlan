@@ -4,20 +4,31 @@ namespace App\Http\Controllers;
 
 use App\Models\RecurringSchedule;
 use App\Models\Task;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class CalendarController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $now = Carbon::now();
         $dataBulanIni = $this->getMonthScheduleData($now->year, $now->month);
 
+        /** @var User $user */
+        $user = $request->user();
+
+        $recurringSchedules = $user->recurringSchedules()
+            ->with('category')
+            ->orderBy('day_of_week')
+            ->orderBy('start_time')
+            ->get();
+
         return view('calender.index', [
             'initialEvents' => $dataBulanIni['events'],
             'initialDots' => $dataBulanIni['dots'],
+            'recurringSchedules' => $recurringSchedules,
         ]);
     }
 
@@ -64,20 +75,14 @@ class CalendarController extends Controller
         for ($day = 1; $day <= $daysInMonth; $day++) {
             $currentDate = Carbon::createFromDate($year, $month, $day);
             $dateKey = $currentDate->format('Y-m-d'); // Contoh: "2026-11-21"
-            $dayName = $currentDate->format('l');     // Contoh: "Saturday"
 
             $dailyItems = [];
             $dailyDots = [];
 
             // A. Masukkan jadwal rutin yang harinya cocok.
-            // day_of_week disimpan sebagai angka 1-7 (Senin-Minggu), tapi tetap
-            // terima nama hari bila suatu hari datanya berbentuk teks.
+            // Memakai helper yang sama dengan Beranda (ISO 1-7 via dayOfWeekIso).
             foreach ($recurrings as $rec) {
-                $matchesDay = is_numeric($rec->day_of_week)
-                    ? (int) $rec->day_of_week === $currentDate->dayOfWeekIso
-                    : strtolower((string) $rec->day_of_week) === strtolower($dayName);
-
-                if ($matchesDay) {
+                if ($rec->occursOn($currentDate)) {
                     $catName = $rec->category->name ?? 'School';
                     $colors = $colorMap[$catName] ?? ['bg' => '#FBE2A8', 'dot' => '#EAA549'];
 

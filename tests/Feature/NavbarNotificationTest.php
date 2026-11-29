@@ -19,7 +19,14 @@ class NavbarNotificationTest extends TestCase
             ->assertOk()
             ->assertSee('Semua beres! Belum ada notifikasi baru hari ini.', false)
             ->assertSee('0 Aktif')
-            ->assertSee('images/icon/DailyPlan-polos.png')
+            ->assertSee('<span style="color: #233D7B;">Daily</span><span style="color: #EAA549;">Plan</span>', false)
+            ->assertSee('id="app-floating-navbar"', false)
+            ->assertSee('id="app-nav-pill"', false)
+            ->assertSee('id="app-profile-dropdown"', false)
+            ->assertSee('padding-top: 104px !important', false)
+            ->assertDontSee('<header', false)
+            ->assertDontSee('class="dp-nav"', false)
+            ->assertDontSee('images/icon/DailyPlan-polos.png')
             ->assertDontSee('data-notifikasi-badge');
     }
 
