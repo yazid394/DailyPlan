@@ -91,12 +91,8 @@
                     $subTotal = $task->subtasks->count();
                 @endphp
 
-                <div data-task-row class="dp-surface" style="padding: 20px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-                    <input type="checkbox" class="dashboard-task-checkbox" data-url="{{ route('task.toggle', $task) }}"
-                        {{ $task->is_completed ? 'checked' : '' }}
-                        style="width: 22px; height: 22px; accent-color: #233D7B; cursor: pointer; flex-shrink: 0;">
-
-                    <div data-task-title style="flex: 1; min-width: 180px; color: #233D7B; font-size: 16px; font-weight: 600; {{ $task->is_completed ? 'text-decoration: line-through; opacity: .7;' : '' }}">
+                <div data-task-row class="dp-surface" style="padding: 18px 24px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+                    <div data-task-title style="flex: 1; min-width: 180px; padding-left: 0; color: #233D7B; font-size: 16px; font-weight: 600; {{ $task->is_completed ? 'text-decoration: line-through; opacity: .7;' : '' }}">
                         {{ $task->title }}
                         <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap;">
                             <span style="display: inline-flex; align-items: center; gap: 6px; color: #78829B; font-size: 12px; font-weight: 700;">
@@ -251,8 +247,6 @@
 
 @push('scripts')
 <script>
-    const csrfTokenDashboard = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
-
     // --- Menu opsi cepat pada tiap baris To-Do ---
     function tutupSemuaTodoMenu() {
         document.querySelectorAll('[data-todo-dropdown]').forEach(function (dropdown) {
@@ -295,71 +289,6 @@
     document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') {
             tutupSemuaTodoMenu();
-        }
-    });
-
-    // Centang tugas di dashboard: langsung PATCH ke database, tanpa reload.
-    document.addEventListener('change', async function (event) {
-        const checkbox = event.target.closest('.dashboard-task-checkbox');
-        if (!checkbox) return;
-
-        const sebelumnya = !checkbox.checked; // keadaan sebelum user mengubah centangan
-        checkbox.disabled = true;
-
-        try {
-            const response = await fetch(checkbox.dataset.url, {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': csrfTokenDashboard,
-                    'X-Requested-With': 'XMLHttpRequest',
-                },
-                body: '{}',
-            });
-
-            if (!response.ok) {
-                throw new Error('Gagal memperbarui status tugas.');
-            }
-
-            const data = await response.json();
-            checkbox.checked = data.is_completed;
-
-            const baris = checkbox.closest('[data-task-row]');
-            const judul = baris?.querySelector('[data-task-title]');
-            if (judul) {
-                judul.style.textDecoration = data.is_completed ? 'line-through' : 'none';
-                judul.style.opacity = data.is_completed ? '.7' : '1';
-            }
-
-            // Ringkasan angka ikut berubah juga biar nggak menampilkan data lama.
-            const completedEl = document.querySelector('[data-stat="completed"]');
-            const pendingEl = document.querySelector('[data-stat="pending"]');
-            const progressEl = document.querySelector('[data-progress]');
-
-            let selesai = Number(completedEl?.textContent ?? 0);
-            let pending = Number(pendingEl?.textContent ?? 0);
-
-            if (data.is_completed && !sebelumnya) {
-                selesai++;
-                pending = Math.max(0, pending - 1);
-            } else if (!data.is_completed && sebelumnya) {
-                selesai = Math.max(0, selesai - 1);
-                pending++;
-            }
-
-            if (completedEl) completedEl.textContent = selesai;
-            if (pendingEl) pendingEl.textContent = pending;
-
-            const total = selesai + pending;
-            if (progressEl) {
-                progressEl.textContent = (total > 0 ? Math.round(selesai / total * 100) : 0) + '%';
-            }
-        } catch (error) {
-            checkbox.checked = sebelumnya;
-            alert(error.message || 'Gagal memperbarui status tugas.');
-        } finally {
-            checkbox.disabled = false;
         }
     });
 </script>

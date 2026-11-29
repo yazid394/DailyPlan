@@ -215,7 +215,7 @@ class AuthenticationTest extends TestCase
     {
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('<span style="color: #233D7B;">Daily</span><span style="color: #EAA549;">Plan</span>', false)
+            ->assertSee('<span class="dp-text-navy">Daily</span><span class="dp-text-gold">Plan</span>', false)
             ->assertSee('id="floating-navbar"', false)
             ->assertSee('id="nav-pill-indicator"', false)
             ->assertSee('id="mobile-nav-panel"', false)
@@ -225,9 +225,8 @@ class AuthenticationTest extends TestCase
             ->assertSee('Latihan Soal Algoritma')
             ->assertSee('Review Jadwal Mingguan')
             ->assertSee('data-stat-target="12000"', false)
-            ->assertSee('scroll-behavior: smooth', false)
-            ->assertSee('backdrop-filter: blur(16px)', false)
-            ->assertSee('IntersectionObserver', false)
+            ->assertSee('css/landing.css', false)
+            ->assertSee('js/landing.js', false)
             ->assertDontSee('images/icon/DailyPlan-polos.png');
     }
 
