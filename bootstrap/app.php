@@ -25,6 +25,18 @@ return Application::configure(basePath: dirname(__DIR__))
             SecurityHeaders::class,
         ]);
 
+        // Saat di-tunnel (mis. ngrok), TLS di-terminasi di proxy lalu Laravel
+        // menerima HTTP + header X-Forwarded-*. Percayai proxy itu supaya
+        // asset()/route() menghasilkan URL https dan tidak diblokir browser
+        // sebagai mixed content. Batasi ini jika aplikasi dipasang di produksi.
+        $middleware->trustProxies(
+            at: '*',
+            headers: Request::HEADER_X_FORWARDED_FOR
+                | Request::HEADER_X_FORWARDED_HOST
+                | Request::HEADER_X_FORWARDED_PORT
+                | Request::HEADER_X_FORWARDED_PROTO,
+        );
+
         // Pastikan redirect auth/guest terjadi sebelum route model binding.
         $middleware->prependToPriorityList(
             before: SubstituteBindings::class,

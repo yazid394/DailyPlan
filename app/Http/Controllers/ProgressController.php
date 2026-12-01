@@ -68,7 +68,7 @@ class ProgressController extends Controller
             $mostProductive = $namaHari[$hariTerbaik];
         }
 
-        $targetJam = 20;
+        $targetJam = 8;
         $targetPersen = min(100, (int) round($totalJamBelajar / $targetJam * 100));
 
         $completedHistory = (clone $tugasSelesaiQuery)

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Task;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\View\View as ViewContract;
@@ -33,6 +34,9 @@ class AppServiceProvider extends ServiceProvider
 
         // Navbar dipakai di hampir semua halaman, jadi pengingatnya disiapkan di sini.
         View::composer('components.navbar', function (ViewContract $view): void {
+            // Auth::user() bertipe Authenticatable|null, jadi beri tahu IDE/static
+            // analyzer bahwa ini adalah App\Models\User (punya relasi tasks/preference).
+            /** @var User|null $user */
             $user = Auth::user();
 
             if ($user === null) {
@@ -145,6 +149,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Data untuk pemantau waktu pengingat toast di seluruh halaman.
         View::composer('components.reminder-toast', function (ViewContract $view): void {
+            /** @var User|null $user */
             $user = Auth::user();
             $reminders = [];
 
