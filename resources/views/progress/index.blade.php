@@ -26,6 +26,22 @@
             </a>
         </div>
 
+        <!-- [DIUBAH - Target Belajar] -->
+        @if (session('success'))
+            <div role="alert"
+                style="background: #DDF3E6; border: 1px solid #62B58A; color: #1E4620; padding: 14px 18px; border-radius: 12px; font-size: 14px; font-weight: 700;">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div role="alert"
+                style="background: #FCE1E1; border: 1px solid #E95D62; color: #9B1C1C; padding: 14px 18px; border-radius: 12px; font-size: 14px; font-weight: 700;">
+                {{ $errors->first() }}
+            </div>
+        @endif
+        <!-- [/DIUBAH - Target Belajar] -->
+
         <!-- 3 Kartu Statistik Utama (angka asli dari database) -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px;">
 
@@ -139,12 +155,43 @@
             <!-- Card Progress Bar Target Belajar -->
             <div class="dp-surface"
                 style="padding: 24px; background: white; display: flex; flex-direction: column; gap: 16px;">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
+                <!-- [DIUBAH - Target Belajar] -->
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
                     <span style="color: #233D7B; font-size: 15px; font-weight: 800;">Target belajar</span>
-                    <span class="dp-num" style="color: #233D7B; font-size: 14px; font-weight: 800;">
-                        {{ $durasiFormatted }} / {{ $targetJam }} jam
-                    </span>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span class="dp-num" style="color: #233D7B; font-size: 14px; font-weight: 800;">
+                            {{ $durasiFormatted }} / {{ $targetBelajar }} jam
+                        </span>
+                        <button type="button"
+                            onclick="const form = document.getElementById('form-target-belajar'); form.style.display = form.style.display === 'none' ? 'flex' : 'none';"
+                            style="padding: 4px 10px; background: #FDF8E2; border: 1px solid #D9DDBE; border-radius: 8px; color: #233D7B; font-size: 12px; font-weight: 700; cursor: pointer;">
+                            Atur
+                        </button>
+                    </div>
                 </div>
+                <form id="form-target-belajar" action="{{ route('progress.target.update') }}" method="POST"
+                    style="display: {{ $errors->has('weekly_study_target') ? 'flex' : 'none' }}; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    @csrf
+                    @method('PUT')
+                    <!-- [DIUBAH - Batas Maksimal 24 Jam] -->
+                    <input type="number" name="weekly_study_target" min="1" max="24"
+                        value="{{ old('weekly_study_target', $targetBelajar) }}" required
+                        style="width: 90px; padding: 6px 10px; background: white; border: 1px solid #D9DDBE; border-radius: 8px; color: #233D7B; font-size: 13px; font-weight: 700; outline: none;">
+                    <!-- [/DIUBAH - Batas Maksimal 24 Jam] -->
+                    <span style="color: #78829B; font-size: 13px; font-weight: 600;">jam</span>
+                    <button type="submit"
+                        style="padding: 6px 14px; background: #EAA549; border: none; border-radius: 8px; color: #233D7B; font-size: 12px; font-weight: 800; cursor: pointer;">
+                        Simpan
+                    </button>
+                </form>
+                <!-- [DIUBAH - Batas Maksimal 24 Jam] -->
+                @error('weekly_study_target')
+                    <div role="alert" style="color: #9B1C1C; font-size: 12px; font-weight: 700;">
+                        {{ $message }}
+                    </div>
+                @enderror
+                <!-- [/DIUBAH - Batas Maksimal 24 Jam] -->
+                <!-- [/DIUBAH - Target Belajar] -->
                 <div style="width: 100%; height: 10px; background: #FDF8E2; border-radius: 999px; overflow: hidden;">
                     <div
                         style="width: {{ $targetPersen }}%; height: 100%; background: #62B58A; border-radius: 999px; transition: width 0.4s ease;">

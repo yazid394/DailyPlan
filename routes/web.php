@@ -59,4 +59,5 @@ Route::middleware('isLoggedIn')->group(function () {
     // Kemajuan
     Route::get('/kemajuan', [ProgressController::class, 'index'])->name('progress.index');
     Route::get('/kemajuan/export-pdf', [ProgressController::class, 'exportProgressPdf'])->name('progress.pdf');
+    Route::put('/kemajuan/target', [ProgressController::class, 'updateTarget'])->name('progress.target.update');
 });

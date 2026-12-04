@@ -5,9 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Task;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use App\Models\UserPreference;
 
 class ProgressController extends Controller
 {
@@ -68,8 +71,12 @@ class ProgressController extends Controller
             $mostProductive = $namaHari[$hariTerbaik];
         }
 
-        $targetJam = 8;
-        $targetPersen = min(100, (int) round($totalJamBelajar / $targetJam * 100));
+        // [DIUBAH - Target Belajar]
+        $targetBelajar = Auth::user()->preference?->weekly_study_target ?? 8;
+        $targetPersen = $targetBelajar > 0
+            ? min(100, (int) round($totalJamBelajar / $targetBelajar * 100))
+            : 0;
+        // [/DIUBAH - Target Belajar]
 
         $completedHistory = (clone $tugasSelesaiQuery)
             ->with('category')
@@ -96,7 +103,9 @@ class ProgressController extends Controller
             'durasiFormatted',
             'weeklyChart',
             'mostProductive',
-            'targetJam',
+            // [DIUBAH - Target Belajar]
+            'targetBelajar',
+            // [/DIUBAH - Target Belajar]
             'targetPersen',
             'completedHistory',
             'categoryChart'
@@ -203,5 +212,26 @@ class ProgressController extends Controller
         $filename = 'Laporan-Kemajuan-DailyPlan-'.str($user->name)->slug().'.pdf';
 
         return $pdf->download($filename);
+    }
+
+    // [DIUBAH - Target Belajar]
+    /**
+     * Update the authenticated user's weekly study target.
+     */
+    public function updateTarget(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'weekly_study_target' => ['required', 'integer', 'min:1', 'max:24'],
+        ], [
+            'weekly_study_target.max' => 'Target belajar maksimal adalah 24 jam.',
+            'weekly_study_target.min' => 'Target belajar minimal adalah 1 jam.',
+        ]);
+
+        UserPreference::updateOrCreate(
+            ['user_id' => $request->user()->id],
+            ['weekly_study_target' => $validated['weekly_study_target']]
+        );
+
+        return back()->with('success', 'Target belajar mingguan berhasil diperbarui!');
     }
 }

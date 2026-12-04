@@ -1,17 +1,6 @@
 @extends('layout.app')
 
 @section('content')
-    @php
-        $user = Auth::user();
-        $namaUser = $user->name ?? 'Ridaa Nurhayati';
-        $emailUser = $user->email ?? 'ridaa@email.com';
-
-        // Preferensi tidur diambil dari tabel `user_preferences`.
-        $waktuTidur = $user?->preference?->default_sleep_start ?? '21:00';
-        $waktuBangun = $user?->preference?->default_sleep_end ?? '04:00';
-        $pengingatTidur = true;
-    @endphp
-
     <x-navbar />
     <div class="dp-page"
         style="min-height: calc(100vh - 80px); width: 100%; background: #FDF8E2; padding: 36px 5%; box-sizing: border-box; font-family: 'Nunito Sans', sans-serif; display: flex; flex-direction: column; gap: 32px;">
@@ -66,13 +55,13 @@
 
                     <div style="display: flex; flex-direction: column; gap: 8px;">
                         <label style="color: #233D7B; font-size: 14px; font-weight: 700;">Nama Lengkap</label>
-                        <input type="text" name="name" value="{{ old('name', $namaUser) }}" required
+                        <input type="text" name="name" value="{{ old('name', Auth::user()?->name) }}" required
                             style="width: 100%; padding: 14px 16px; background: white; border-radius: 12px; border: 1px solid #D9DDBE; color: #47608F; font-size: 15px; font-family: 'Nunito Sans', sans-serif; outline: none; box-sizing: border-box;" />
                     </div>
 
                     <div style="display: flex; flex-direction: column; gap: 8px;">
                         <label style="color: #233D7B; font-size: 14px; font-weight: 700;">Email</label>
-                        <input type="email" name="email" value="{{ old('email', $emailUser) }}" required
+                        <input type="email" name="email" value="{{ old('email', Auth::user()?->email) }}" required
                             style="width: 100%; padding: 14px 16px; background: white; border-radius: 12px; border: 1px solid #D9DDBE; color: #47608F; font-size: 15px; font-family: 'Nunito Sans', sans-serif; outline: none; box-sizing: border-box;" />
                     </div>
 
@@ -125,7 +114,7 @@
                         <div style="display: flex; flex-direction: column; gap: 8px;">
                             <label style="color: #233D7B; font-size: 14px; font-weight: 700;">Waktu Tidur</label>
                             <input type="time" id="bed_time" name="default_sleep_start"
-                                value="{{ old('default_sleep_start', substr($waktuTidur, 0, 5)) }}"
+                                value="{{ old('default_sleep_start', substr(Auth::user()?->preference?->default_sleep_start ?? '21:00', 0, 5)) }}"
                                 onchange="hitungDurasiTidur()"
                                 style="width: 100%; padding: 14px 16px; background: white; border-radius: 12px; border: 1px solid #D9DDBE; color: #233D7B; font-size: 16px; font-weight: 800; font-family: 'Nunito Sans', sans-serif; outline: none; box-sizing: border-box;" />
                         </div>
@@ -133,24 +122,29 @@
                         <div style="display: flex; flex-direction: column; gap: 8px;">
                             <label style="color: #233D7B; font-size: 14px; font-weight: 700;">Waktu Bangun</label>
                             <input type="time" id="wake_time" name="default_sleep_end"
-                                value="{{ old('default_sleep_end', substr($waktuBangun, 0, 5)) }}"
+                                value="{{ old('default_sleep_end', substr(Auth::user()?->preference?->default_sleep_end ?? '04:00', 0, 5)) }}"
                                 onchange="hitungDurasiTidur()"
                                 style="width: 100%; padding: 14px 16px; background: white; border-radius: 12px; border: 1px solid #D9DDBE; color: #233D7B; font-size: 16px; font-weight: 800; font-family: 'Nunito Sans', sans-serif; outline: none; box-sizing: border-box;" />
                         </div>
                     </div>
 
+                    <!-- [DIUBAH - Evaluasi Durasi Tidur 8 Jam] -->
                     <!-- Banner Durasi Tidur Otomatis -->
                     <div
-                        style="padding: 16px; background: #FDF8E2; border-radius: 12px; display: flex; align-items: center; gap: 12px;">
+                        style="padding: 16px; background: #FDF8E2; border-radius: 12px; display: flex; align-items: flex-start; gap: 12px;">
                         <svg width="20" height="20" fill="none" stroke="#EAA549" stroke-width="2"
-                            viewBox="0 0 24 24" style="flex-shrink: 0;">
+                            viewBox="0 0 24 24" style="flex-shrink: 0; margin-top: 2px;">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
-                        <div id="durasi_tidur_text" style="color: #233D7B; font-size: 15px; font-weight: 700;">
-                            Durasi tidur ideal Anda: 7 jam
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <div id="durasi_tidur_text" style="color: #233D7B; font-size: 15px; font-weight: 700;">
+                                Durasi tidur ideal Anda: 7 jam
+                            </div>
+                            <div id="keterangan_tidur_text" style="font-size: 13px; font-weight: 600; line-height: 1.45;"></div>
                         </div>
                     </div>
+                    <!-- [/DIUBAH - Evaluasi Durasi Tidur 8 Jam] -->
 
                     <!-- Toggle Switch Pengingat Tidur -->
                     <div
@@ -163,7 +157,7 @@
                         <label class="switch-toggle"
                             style="position: relative; display: inline-block; width: 48px; height: 28px; flex-shrink: 0; cursor: pointer;">
                             <input type="checkbox" name="sleep_reminder" value="1"
-                                {{ $pengingatTidur ? 'checked' : '' }} style="opacity: 0; width: 0; height: 0;">
+                                checked style="opacity: 0; width: 0; height: 0;">
                             <span class="slider-toggle"></span>
                         </label>
                     </div>
@@ -226,7 +220,23 @@
         }
     </style>
 
+    <!-- [DIUBAH - Evaluasi Durasi Tidur 8 Jam] -->
     <script>
+        function formatJamMenit(totalMenit) {
+            const jam = Math.floor(totalMenit / 60);
+            const menit = totalMenit % 60;
+
+            if (jam > 0 && menit > 0) {
+                return `${jam} jam ${menit} menit`;
+            }
+
+            if (jam > 0) {
+                return `${jam} jam`;
+            }
+
+            return `${menit} menit`;
+        }
+
         function hitungDurasiTidur() {
             const bed = document.getElementById('bed_time').value;
             const wake = document.getElementById('wake_time').value;
@@ -243,11 +253,28 @@
             }
 
             const selisihMenit = menitBangun - menitTidur;
-            const jam = Math.floor(selisihMenit / 60);
-            const menit = selisihMenit % 60;
-
-            const label = menit > 0 ? `${jam} jam ${menit} menit` : `${jam} jam`;
+            const label = formatJamMenit(selisihMenit);
             document.getElementById('durasi_tidur_text').innerText = `Durasi tidur ideal Anda: ${label}`;
+
+            const keteranganEl = document.getElementById('keterangan_tidur_text');
+            if (!keteranganEl) return;
+
+            const idealMenit = 480;
+            if (selisihMenit < idealMenit) {
+                const selisih = formatJamMenit(idealMenit - selisihMenit);
+                keteranganEl.innerText = `Anda kurang tidur selama ${selisih} untuk memenuhi tidur ideal pada umumnya yaitu 8 jam.`;
+                keteranganEl.style.color = '#B45309';
+            } else if (selisihMenit > idealMenit) {
+                const selisih = formatJamMenit(selisihMenit - idealMenit);
+                keteranganEl.innerText = `Durasi tidur Anda berlebih ${selisih} dari tidur ideal pada umumnya yaitu 8 jam.`;
+                keteranganEl.style.color = '#47608F';
+            } else {
+                keteranganEl.innerText = 'Durasi tidur Anda sudah memenuhi tidur ideal pada umumnya yaitu 8 jam.';
+                keteranganEl.style.color = '#2E7D5B';
+            }
         }
+
+        hitungDurasiTidur();
     </script>
+    <!-- [/DIUBAH - Evaluasi Durasi Tidur 8 Jam] -->
 @endsection
